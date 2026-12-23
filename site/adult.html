@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit of Adult income, training file</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666; --line: #e7e7e7;
+  --axis: #c2c2c2; --bar: #257de0; --link: #1b64be;
+  --high: #dc3c3d; --medium: #fbb315; --low: #84b9f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030;
+    --axis: #6a6a6a; --bar: #338ced; --link: #84b9f3; --low: #519ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 40px 0 4px; }
+p { margin: 4px 0; }
+a { color: var(--link); }
+.muted { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;
+  margin: 20px 0; }
+.tile, .finding, .panel { background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; }
+.tile { padding: 12px 16px; }
+.tile strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.tile span { color: var(--muted); font-size: .875rem; }
+.finding { padding: 14px 16px; margin: 8px 0; }
+.finding h3 { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.finding p { overflow-wrap: anywhere; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem;
+  color: var(--muted); }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--low); }
+.badge.high i { background: var(--high); border-radius: 0; transform: rotate(45deg); }
+.badge.medium i { background: var(--medium); border-radius: 2px; }
+.panel { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--muted); font-weight: 500; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.name { max-width: 240px; overflow-wrap: anywhere; }
+.plot { width: 50%; min-width: 120px; }
+.track { position: relative; height: 12px; border-left: 1px solid var(--axis); }
+.track b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar);
+  border-radius: 0 4px 4px 0; }
+.track u { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--muted); }
+tr:hover td { background: var(--page); }
+@media (max-width: 520px) { th, td { padding: 6px 8px; } .plot { min-width: 80px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Adult income, training file</h1>
+<p class="muted">32,561 rows, 15 columns. Target: income (classification). Compared with the official test file, 16,281 rows.</p>
+<p class="muted">Data: UCI Machine Learning Repository, doi.org/10.24432/C5XW20, CC BY 4.0.</p></header>
+<div class="tiles">
+<div class="tile"><strong>1</strong>
+<span class="badge high"><i></i>high</span></div>
+<div class="tile"><strong>6</strong>
+<span class="badge medium"><i></i>medium</span></div>
+<div class="tile"><strong>4</strong>
+<span class="badge low"><i></i>low</span></div>
+</div>
+
+<h2>Findings</h2>
+<article class="finding">
+<span class="badge high"><i></i>high, train/test shift</span>
+<h3>income has values the training file never had</h3>
+<p>&lt;=50K., &gt;50K., in 16,281 test rows (100.0%).</p>
+<p class="muted">Fix the labels, or every one of these rows will be scored as wrong.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, missing values</span>
+<h3>workclass may hide missing values as ?</h3>
+<p>1,836 rows (5.6%).</p>
+<p class="muted">If these mean &#39;no value&#39;, convert them to real missing values when loading.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, missing values</span>
+<h3>occupation may hide missing values as ?</h3>
+<p>1,843 rows (5.7%).</p>
+<p class="muted">If these mean &#39;no value&#39;, convert them to real missing values when loading.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, missing values</span>
+<h3>capital-gain may hide missing values as 99,999</h3>
+<p>159 rows (0.5%).</p>
+<p class="muted">If these mean &#39;no value&#39;, convert them to real missing values when loading.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, missing values</span>
+<h3>native-country may hide missing values as ?</h3>
+<p>583 rows (1.8%).</p>
+<p class="muted">If these mean &#39;no value&#39;, convert them to real missing values when loading.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, target leakage</span>
+<h3>Some values of capital-gain give income away</h3>
+<p>When capital-gain is 15,024 (and 13 other values), income is &gt;50K in 1,441 of 1,441 rows, against 24.1% overall. That covers 18.4% of the rows where income is &gt;50K.</p>
+<p class="muted">Ask when this value is recorded. If it&#39;s after the outcome, or derived from it, drop it. It could also be a genuine rule.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, target leakage</span>
+<h3>Some values of capital-loss give income away</h3>
+<p>When capital-loss is 1,977 (and 4 other values), income is &gt;50K in 452 of 452 rows, against 24.1% overall. That covers 5.8% of the rows where income is &gt;50K.</p>
+<p class="muted">Ask when this value is recorded. If it&#39;s after the outcome, or derived from it, drop it. It could also be a genuine rule.</p>
+</article>
+<article class="finding">
+<span class="badge low"><i></i>low, duplicate rows</span>
+<h3>24 duplicate rows</h3>
+<p>under 0.1% of rows repeat an earlier row exactly.</p>
+<p class="muted">Check whether they are real repeats or a loading error. Deduplicate before splitting, or the same row can land in both train and test.</p>
+</article>
+<article class="finding">
+<span class="badge low"><i></i>low, duplicate rows</span>
+<h3>Identical rows have different targets</h3>
+<p>2 rows (under 0.1%) share every feature with a row that has a different income. No model can get all of these right.</p>
+<p class="muted">Look for label errors or a missing feature that would separate them.</p>
+</article>
+<article class="finding">
+<span class="badge low"><i></i>low, column quality</span>
+<h3>education, education-num carry the same information</h3>
+<p>Each value in one always goes with the same value in the other.</p>
+<p class="muted">Keep one. Copies make linear models unstable and split feature importance.</p>
+</article>
+<article class="finding">
+<span class="badge low"><i></i>low, train/test shift</span>
+<h3>26 test rows also in the training file</h3>
+<p>0.2% of test rows match a training row on every feature.</p>
+<p class="muted">The model has already seen these, so they inflate the test score. Remove them, unless the features are so coarse that matches are natural.</p>
+</article>
+
+<h2>How well each column predicts the target alone</h2>
+<p class="muted">Bars run from 0.5 (no better than guessing) to 1 (perfect). Past the dashed line is suspicious. Top 15 shown.</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">AUC</th></tr></thead>
+<tbody>
+<tr title="relationship: 0.778"><td class="name">relationship</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:55.6%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.778</td></tr>
+<tr title="marital-status: 0.768"><td class="name">marital-status</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:53.6%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.768</td></tr>
+<tr title="occupation: 0.729"><td class="name">occupation</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:45.8%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.729</td></tr>
+<tr title="education-num: 0.717"><td class="name">education-num</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:43.4%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.717</td></tr>
+<tr title="education: 0.714"><td class="name">education</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:42.7%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.714</td></tr>
+<tr title="age: 0.709"><td class="name">age</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:41.9%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.709</td></tr>
+<tr title="hours-per-week: 0.672"><td class="name">hours-per-week</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:34.4%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.672</td></tr>
+<tr title="sex: 0.617"><td class="name">sex</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:23.3%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.617</td></tr>
+<tr title="capital-gain: 0.591"><td class="name">capital-gain</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:18.3%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.591</td></tr>
+<tr title="workclass: 0.580"><td class="name">workclass</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:16.1%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.580</td></tr>
+<tr title="capital-loss: 0.535"><td class="name">capital-loss</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:7.0%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.535</td></tr>
+<tr title="race: 0.532"><td class="name">race</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:6.5%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.532</td></tr>
+<tr title="fnlwgt: 0.528"><td class="name">fnlwgt</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:5.5%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.528</td></tr>
+<tr title="native-country: 0.522"><td class="name">native-country</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:4.5%"></b><u style="left:80.0%"></u></div></td>
+<td class="num">0.522</td></tr>
+</tbody></table></div>
+
+<h2>Shift between the training and test files</h2>
+<p class="muted">Population stability index. 0 means the same distribution. Past the dashed line counts as shifted, unless the files are small enough for it to be noise. Bars stop at 1. Top 15 shown.</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">PSI</th></tr></thead>
+<tbody>
+<tr title="native-country: 0.002"><td class="name">native-country</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.2%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.002</td></tr>
+<tr title="fnlwgt: 0.001"><td class="name">fnlwgt</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="education: 0.001"><td class="name">education</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="education-num: 0.001"><td class="name">education-num</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="occupation: 0.001"><td class="name">occupation</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="age: 0.001"><td class="name">age</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="relationship: 0.001"><td class="name">relationship</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="workclass: 0.001"><td class="name">workclass</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="marital-status: 0.000"><td class="name">marital-status</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="hours-per-week: 0.000"><td class="name">hours-per-week</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="race: 0.000"><td class="name">race</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="capital-gain: 0.000"><td class="name">capital-gain</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="sex: 0.000"><td class="name">sex</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="capital-loss: 0.000"><td class="name">capital-loss</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+</tbody></table></div>
+
+<h2>Classes</h2>
+<p class="muted">Rows in each class of income.</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">Rows</th></tr></thead>
+<tbody>
+<tr title="&lt;=50K: 24,720 (75.9%)"><td class="name">&lt;=50K</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:75.9%"></b></div></td>
+<td class="num">24,720 (75.9%)</td></tr>
+<tr title="&gt;50K: 7,841 (24.1%)"><td class="name">&gt;50K</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:24.1%"></b></div></td>
+<td class="num">7,841 (24.1%)</td></tr>
+</tbody></table></div>
+
+
+<h2>Columns</h2>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th>Type</th><th>Role</th><th class="num">Distinct</th><th class="num">Missing</th></tr></thead>
+<tbody>
+<tr><td class="name">age</td><td>numeric</td><td></td>
+<td class="num">73</td><td class="num">0.0%</td></tr>
+<tr><td class="name">workclass</td><td>text</td><td></td>
+<td class="num">9</td><td class="num">0.0%</td></tr>
+<tr><td class="name">fnlwgt</td><td>numeric</td><td></td>
+<td class="num">21,648</td><td class="num">0.0%</td></tr>
+<tr><td class="name">education</td><td>text</td><td></td>
+<td class="num">16</td><td class="num">0.0%</td></tr>
+<tr><td class="name">education-num</td><td>numeric</td><td></td>
+<td class="num">16</td><td class="num">0.0%</td></tr>
+<tr><td class="name">marital-status</td><td>text</td><td></td>
+<td class="num">7</td><td class="num">0.0%</td></tr>
+<tr><td class="name">occupation</td><td>text</td><td></td>
+<td class="num">15</td><td class="num">0.0%</td></tr>
+<tr><td class="name">relationship</td><td>text</td><td></td>
+<td class="num">6</td><td class="num">0.0%</td></tr>
+<tr><td class="name">race</td><td>text</td><td></td>
+<td class="num">5</td><td class="num">0.0%</td></tr>
+<tr><td class="name">sex</td><td>text</td><td></td>
+<td class="num">2</td><td class="num">0.0%</td></tr>
+<tr><td class="name">capital-gain</td><td>numeric</td><td></td>
+<td class="num">119</td><td class="num">0.0%</td></tr>
+<tr><td class="name">capital-loss</td><td>numeric</td><td></td>
+<td class="num">92</td><td class="num">0.0%</td></tr>
+<tr><td class="name">hours-per-week</td><td>numeric</td><td></td>
+<td class="num">94</td><td class="num">0.0%</td></tr>
+<tr><td class="name">native-country</td><td>text</td><td></td>
+<td class="num">42</td><td class="num">0.0%</td></tr>
+<tr><td class="name">income</td><td>text</td><td>target</td>
+<td class="num">2</td><td class="num">0.0%</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:32px">Made with <a href="https://github.com/xaizan100/dataset-audit-cli">dataset-audit</a>. The checks flag things to look into. They can't prove a leak, or prove there isn't one.</p>
+</main>
+</body>
+</html>

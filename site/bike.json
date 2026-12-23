@@ -1,0 +1,358 @@
+{
+  "name": "Bike sharing by hour, 2011",
+  "rows": 8645,
+  "columns": 17,
+  "target": "cnt",
+  "task": "regression",
+  "test_name": "Bike sharing, 2012",
+  "test_rows": 8734,
+  "findings": [
+    {
+      "check": "leakage",
+      "severity": "high",
+      "title": "cnt can be calculated from casual, registered",
+      "detail": "cnt = 1 * casual + 1 * registered matches almost exactly.",
+      "advice": "If these are parts of the target, they won't be known when you predict. Drop them.",
+      "columns": [
+        "casual",
+        "registered"
+      ]
+    },
+    {
+      "check": "drift",
+      "severity": "high",
+      "title": "yr is distributed differently in the test file",
+      "detail": "PSI 18.42. The mean goes from 0 to 1.",
+      "advice": "Test scores will mix model quality with this shift. Check how the split was made.",
+      "columns": [
+        "yr"
+      ]
+    },
+    {
+      "check": "drift",
+      "severity": "high",
+      "title": "registered is distributed differently in the test file",
+      "detail": "PSI 0.31. The mean goes from 115.2 to 192.",
+      "advice": "Test scores will mix model quality with this shift. Check how the split was made.",
+      "columns": [
+        "registered"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "medium",
+      "title": "instant looks like an ID",
+      "detail": "8,645 different values in 8,645 rows.",
+      "advice": "Drop it before training. A model can memorise it, and it means nothing for new rows.",
+      "columns": [
+        "instant"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "medium",
+      "title": "yr never changes",
+      "detail": "Every row has the same value.",
+      "advice": "Drop it. If you expected it to vary, check how the file was filtered.",
+      "columns": [
+        "yr"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "medium",
+      "title": "registered predicts cnt suspiciously well",
+      "detail": "On its own it scores R² 0.938.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it.",
+      "columns": [
+        "registered"
+      ]
+    },
+    {
+      "check": "drift",
+      "severity": "medium",
+      "title": "cnt is distributed differently in the test file",
+      "detail": "PSI 0.24. The mean goes from 143.8 to 234.7.",
+      "advice": "Test scores will mix model quality with this shift. Check how the split was made.",
+      "columns": [
+        "cnt"
+      ]
+    },
+    {
+      "check": "drift",
+      "severity": "low",
+      "title": "The test file comes after the training file in dteday",
+      "detail": "Train covers 2011-01-01 to 2011-12-31, test covers 2012-01-01 to 2012-12-31.",
+      "advice": "Good for forecasting. Expect other columns to shift with the seasons.",
+      "columns": [
+        "dteday"
+      ]
+    }
+  ],
+  "profile": [
+    {
+      "column": "instant",
+      "kind": "numeric",
+      "role": "ID",
+      "missing": 0.0,
+      "distinct": 8645
+    },
+    {
+      "column": "dteday",
+      "kind": "datetime",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 365
+    },
+    {
+      "column": "season",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 4
+    },
+    {
+      "column": "yr",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 1
+    },
+    {
+      "column": "mnth",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 12
+    },
+    {
+      "column": "hr",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 24
+    },
+    {
+      "column": "holiday",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "weekday",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 7
+    },
+    {
+      "column": "workingday",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "weathersit",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 4
+    },
+    {
+      "column": "temp",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 48
+    },
+    {
+      "column": "atemp",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 65
+    },
+    {
+      "column": "hum",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 88
+    },
+    {
+      "column": "windspeed",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 29
+    },
+    {
+      "column": "casual",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 229
+    },
+    {
+      "column": "registered",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 514
+    },
+    {
+      "column": "cnt",
+      "kind": "numeric",
+      "role": "target",
+      "missing": 0.0,
+      "distinct": 585
+    }
+  ],
+  "class_counts": [],
+  "target_scores": [
+    {
+      "column": "registered",
+      "score": 0.9384122662980716
+    },
+    {
+      "column": "casual",
+      "score": 0.6239571272400279
+    },
+    {
+      "column": "hr",
+      "score": 0.5074494858333474
+    },
+    {
+      "column": "atemp",
+      "score": 0.2172379623793479
+    },
+    {
+      "column": "temp",
+      "score": 0.21700908520750795
+    },
+    {
+      "column": "dteday",
+      "score": 0.1238960322365742
+    },
+    {
+      "column": "mnth",
+      "score": 0.11886271363361767
+    },
+    {
+      "column": "season",
+      "score": 0.09809842431286009
+    },
+    {
+      "column": "hum",
+      "score": 0.09334714487979279
+    },
+    {
+      "column": "weathersit",
+      "score": 0.021598650091348204
+    },
+    {
+      "column": "windspeed",
+      "score": 0.01097707343333798
+    },
+    {
+      "column": "holiday",
+      "score": 0.0005249510727609528
+    },
+    {
+      "column": "workingday",
+      "score": 0.00013698931293277275
+    },
+    {
+      "column": "weekday",
+      "score": 1.8669782201254462e-05
+    },
+    {
+      "column": "yr",
+      "score": 0.0
+    }
+  ],
+  "score_name": "R²",
+  "drift_scores": [
+    {
+      "column": "yr",
+      "score": 18.41883867587797,
+      "noise": 0.0012066927173508722
+    },
+    {
+      "column": "registered",
+      "score": 0.31125043546710995,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "cnt",
+      "score": 0.2444645203615734,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "casual",
+      "score": 0.0893957404093143,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "hum",
+      "score": 0.06346949465923946,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "temp",
+      "score": 0.04325160541542649,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "atemp",
+      "score": 0.029887522180773052,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "weathersit",
+      "score": 0.004199643309248752,
+      "noise": 0.0023818955367777726
+    },
+    {
+      "column": "windspeed",
+      "score": 0.003903385515814964,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "mnth",
+      "score": 0.000914233221501261,
+      "noise": 0.005770620821176889
+    },
+    {
+      "column": "season",
+      "score": 0.0005889192483993396,
+      "noise": 0.0023818955367777726
+    },
+    {
+      "column": "hr",
+      "score": 0.00017996332640294915,
+      "noise": 0.0050010914116287815
+    },
+    {
+      "column": "holiday",
+      "score": 0.0001792380336053916,
+      "noise": 0.0012066927173508722
+    },
+    {
+      "column": "weekday",
+      "score": 0.00015632226351948252,
+      "noise": 0.0037729983910883905
+    },
+    {
+      "column": "workingday",
+      "score": 1.929048549685044e-05,
+      "noise": 0.0012066927173508722
+    }
+  ],
+  "skipped": [
+    "balance"
+  ],
+  "notes": []
+}

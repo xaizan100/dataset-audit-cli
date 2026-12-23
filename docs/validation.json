@@ -1,0 +1,73 @@
+{
+  "rows": 2000,
+  "test_rows": 1000,
+  "clean_runs": 200,
+  "clean_runs_with_an_alarm": 0,
+  "alarms_by_check": {},
+  "planted_runs": 100,
+  "leaks": [
+    {
+      "leak": "Exact copy of the target",
+      "found": 100,
+      "correlation": 100
+    },
+    {
+      "leak": "Copy with 1% of rows wrong",
+      "found": 100,
+      "correlation": 100
+    },
+    {
+      "leak": "Copy with 5% of rows wrong",
+      "found": 100,
+      "correlation": 1
+    },
+    {
+      "leak": "Copy with 15% of rows wrong",
+      "found": 0,
+      "correlation": 0
+    },
+    {
+      "leak": "Number, classes 5 SD apart",
+      "found": 100,
+      "correlation": 11
+    },
+    {
+      "leak": "Number, classes 2 SD apart",
+      "found": 100,
+      "correlation": 0
+    },
+    {
+      "leak": "Flag set for 30% of positives only",
+      "found": 100,
+      "correlation": 0
+    },
+    {
+      "leak": "Flag set for 10% of positives only",
+      "found": 100,
+      "correlation": 0
+    },
+    {
+      "leak": "Flag set for 3% of positives only",
+      "found": 4,
+      "correlation": 0
+    }
+  ],
+  "shifts": [
+    {
+      "shift_sd": 0.1,
+      "found": 0
+    },
+    {
+      "shift_sd": 0.25,
+      "found": 10
+    },
+    {
+      "shift_sd": 0.5,
+      "found": 100
+    },
+    {
+      "shift_sd": 1.0,
+      "found": 100
+    }
+  ]
+}

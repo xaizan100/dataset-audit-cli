@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit of Bike sharing by hour, 2011</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666; --line: #e7e7e7;
+  --axis: #c2c2c2; --bar: #257de0; --link: #1b64be;
+  --high: #dc3c3d; --medium: #fbb315; --low: #84b9f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030;
+    --axis: #6a6a6a; --bar: #338ced; --link: #84b9f3; --low: #519ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 40px 0 4px; }
+p { margin: 4px 0; }
+a { color: var(--link); }
+.muted { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;
+  margin: 20px 0; }
+.tile, .finding, .panel { background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; }
+.tile { padding: 12px 16px; }
+.tile strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.tile span { color: var(--muted); font-size: .875rem; }
+.finding { padding: 14px 16px; margin: 8px 0; }
+.finding h3 { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.finding p { overflow-wrap: anywhere; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem;
+  color: var(--muted); }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--low); }
+.badge.high i { background: var(--high); border-radius: 0; transform: rotate(45deg); }
+.badge.medium i { background: var(--medium); border-radius: 2px; }
+.panel { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--muted); font-weight: 500; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.name { max-width: 240px; overflow-wrap: anywhere; }
+.plot { width: 50%; min-width: 120px; }
+.track { position: relative; height: 12px; border-left: 1px solid var(--axis); }
+.track b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar);
+  border-radius: 0 4px 4px 0; }
+.track u { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--muted); }
+tr:hover td { background: var(--page); }
+@media (max-width: 520px) { th, td { padding: 6px 8px; } .plot { min-width: 80px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Bike sharing by hour, 2011</h1>
+<p class="muted">8,645 rows, 17 columns. Target: cnt (regression). Compared with Bike sharing, 2012, 8,734 rows.</p>
+<p class="muted">Data: UCI Machine Learning Repository, doi.org/10.24432/C5W894, CC BY 4.0.</p></header>
+<div class="tiles">
+<div class="tile"><strong>3</strong>
+<span class="badge high"><i></i>high</span></div>
+<div class="tile"><strong>4</strong>
+<span class="badge medium"><i></i>medium</span></div>
+<div class="tile"><strong>1</strong>
+<span class="badge low"><i></i>low</span></div>
+</div>
+
+<h2>Findings</h2>
+<article class="finding">
+<span class="badge high"><i></i>high, target leakage</span>
+<h3>cnt can be calculated from casual, registered</h3>
+<p>cnt = 1 * casual + 1 * registered matches almost exactly.</p>
+<p class="muted">If these are parts of the target, they won&#39;t be known when you predict. Drop them.</p>
+</article>
+<article class="finding">
+<span class="badge high"><i></i>high, train/test shift</span>
+<h3>yr is distributed differently in the test file</h3>
+<p>PSI 18.42. The mean goes from 0 to 1.</p>
+<p class="muted">Test scores will mix model quality with this shift. Check how the split was made.</p>
+</article>
+<article class="finding">
+<span class="badge high"><i></i>high, train/test shift</span>
+<h3>registered is distributed differently in the test file</h3>
+<p>PSI 0.31. The mean goes from 115.2 to 192.</p>
+<p class="muted">Test scores will mix model quality with this shift. Check how the split was made.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, column quality</span>
+<h3>instant looks like an ID</h3>
+<p>8,645 different values in 8,645 rows.</p>
+<p class="muted">Drop it before training. A model can memorise it, and it means nothing for new rows.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, column quality</span>
+<h3>yr never changes</h3>
+<p>Every row has the same value.</p>
+<p class="muted">Drop it. If you expected it to vary, check how the file was filtered.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, target leakage</span>
+<h3>registered predicts cnt suspiciously well</h3>
+<p>On its own it scores R² 0.938.</p>
+<p class="muted">Ask when this value is recorded. If it&#39;s after the outcome, or derived from it, drop it.</p>
+</article>
+<article class="finding">
+<span class="badge medium"><i></i>medium, train/test shift</span>
+<h3>cnt is distributed differently in the test file</h3>
+<p>PSI 0.24. The mean goes from 143.8 to 234.7.</p>
+<p class="muted">Test scores will mix model quality with this shift. Check how the split was made.</p>
+</article>
+<article class="finding">
+<span class="badge low"><i></i>low, train/test shift</span>
+<h3>The test file comes after the training file in dteday</h3>
+<p>Train covers 2011-01-01 to 2011-12-31, test covers 2012-01-01 to 2012-12-31.</p>
+<p class="muted">Good for forecasting. Expect other columns to shift with the seasons.</p>
+</article>
+<p class="muted">Not checked: class balance.</p>
+<h2>How well each column predicts the target alone</h2>
+<p class="muted">Bars run from 0 (no better than guessing) to 1 (perfect). Past the dashed line is suspicious. Top 15 shown.</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">R²</th></tr></thead>
+<tbody>
+<tr title="registered: 0.938"><td class="name">registered</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:93.8%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.938</td></tr>
+<tr title="casual: 0.624"><td class="name">casual</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:62.4%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.624</td></tr>
+<tr title="hr: 0.507"><td class="name">hr</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:50.7%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.507</td></tr>
+<tr title="atemp: 0.217"><td class="name">atemp</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:21.7%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.217</td></tr>
+<tr title="temp: 0.217"><td class="name">temp</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:21.7%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.217</td></tr>
+<tr title="dteday: 0.124"><td class="name">dteday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:12.4%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.124</td></tr>
+<tr title="mnth: 0.119"><td class="name">mnth</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:11.9%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.119</td></tr>
+<tr title="season: 0.098"><td class="name">season</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:9.8%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.098</td></tr>
+<tr title="hum: 0.093"><td class="name">hum</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:9.3%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.093</td></tr>
+<tr title="weathersit: 0.022"><td class="name">weathersit</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:2.2%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.022</td></tr>
+<tr title="windspeed: 0.011"><td class="name">windspeed</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:1.1%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.011</td></tr>
+<tr title="holiday: 0.001"><td class="name">holiday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="workingday: 0.000"><td class="name">workingday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="weekday: 0.000"><td class="name">weekday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="yr: 0.000"><td class="name">yr</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:85.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+</tbody></table></div>
+
+<h2>Shift between the training and test files</h2>
+<p class="muted">Population stability index. 0 means the same distribution. Past the dashed line counts as shifted, unless the files are small enough for it to be noise. Bars stop at 1. Top 15 shown.</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">PSI</th></tr></thead>
+<tbody>
+<tr title="yr: 18.419"><td class="name">yr</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:100.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">18.419</td></tr>
+<tr title="registered: 0.311"><td class="name">registered</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:31.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.311</td></tr>
+<tr title="cnt: 0.244"><td class="name">cnt</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:24.4%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.244</td></tr>
+<tr title="casual: 0.089"><td class="name">casual</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:8.9%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.089</td></tr>
+<tr title="hum: 0.063"><td class="name">hum</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:6.3%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.063</td></tr>
+<tr title="temp: 0.043"><td class="name">temp</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:4.3%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.043</td></tr>
+<tr title="atemp: 0.030"><td class="name">atemp</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:3.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.030</td></tr>
+<tr title="weathersit: 0.004"><td class="name">weathersit</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.4%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.004</td></tr>
+<tr title="windspeed: 0.004"><td class="name">windspeed</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.4%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.004</td></tr>
+<tr title="mnth: 0.001"><td class="name">mnth</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="season: 0.001"><td class="name">season</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.1%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.001</td></tr>
+<tr title="hr: 0.000"><td class="name">hr</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="holiday: 0.000"><td class="name">holiday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="weekday: 0.000"><td class="name">weekday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+<tr title="workingday: 0.000"><td class="name">workingday</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:0.0%"></b><u style="left:10.0%"></u></div></td>
+<td class="num">0.000</td></tr>
+</tbody></table></div>
+
+
+<h2>Columns</h2>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th>Type</th><th>Role</th><th class="num">Distinct</th><th class="num">Missing</th></tr></thead>
+<tbody>
+<tr><td class="name">instant</td><td>numeric</td><td>ID</td>
+<td class="num">8,645</td><td class="num">0.0%</td></tr>
+<tr><td class="name">dteday</td><td>datetime</td><td></td>
+<td class="num">365</td><td class="num">0.0%</td></tr>
+<tr><td class="name">season</td><td>numeric</td><td></td>
+<td class="num">4</td><td class="num">0.0%</td></tr>
+<tr><td class="name">yr</td><td>numeric</td><td></td>
+<td class="num">1</td><td class="num">0.0%</td></tr>
+<tr><td class="name">mnth</td><td>numeric</td><td></td>
+<td class="num">12</td><td class="num">0.0%</td></tr>
+<tr><td class="name">hr</td><td>numeric</td><td></td>
+<td class="num">24</td><td class="num">0.0%</td></tr>
+<tr><td class="name">holiday</td><td>numeric</td><td></td>
+<td class="num">2</td><td class="num">0.0%</td></tr>
+<tr><td class="name">weekday</td><td>numeric</td><td></td>
+<td class="num">7</td><td class="num">0.0%</td></tr>
+<tr><td class="name">workingday</td><td>numeric</td><td></td>
+<td class="num">2</td><td class="num">0.0%</td></tr>
+<tr><td class="name">weathersit</td><td>numeric</td><td></td>
+<td class="num">4</td><td class="num">0.0%</td></tr>
+<tr><td class="name">temp</td><td>numeric</td><td></td>
+<td class="num">48</td><td class="num">0.0%</td></tr>
+<tr><td class="name">atemp</td><td>numeric</td><td></td>
+<td class="num">65</td><td class="num">0.0%</td></tr>
+<tr><td class="name">hum</td><td>numeric</td><td></td>
+<td class="num">88</td><td class="num">0.0%</td></tr>
+<tr><td class="name">windspeed</td><td>numeric</td><td></td>
+<td class="num">29</td><td class="num">0.0%</td></tr>
+<tr><td class="name">casual</td><td>numeric</td><td></td>
+<td class="num">229</td><td class="num">0.0%</td></tr>
+<tr><td class="name">registered</td><td>numeric</td><td></td>
+<td class="num">514</td><td class="num">0.0%</td></tr>
+<tr><td class="name">cnt</td><td>numeric</td><td>target</td>
+<td class="num">585</td><td class="num">0.0%</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:32px">Made with <a href="https://github.com/xaizan100/dataset-audit-cli">dataset-audit</a>. The checks flag things to look into. They can't prove a leak, or prove there isn't one.</p>
+</main>
+</body>
+</html>

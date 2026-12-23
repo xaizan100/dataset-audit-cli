@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dataset-audit: example reports</title>
+<style>
+:root { color-scheme: light dark; --page: #f9f9f9; --surface: #ffffff; --ink: #191919;
+  --muted: #666666; --line: #e7e7e7; --link: #1b64be; }
+@media (prefers-color-scheme: dark) { :root { --page: #0b0b0b; --surface: #191919;
+  --ink: #efefef; --muted: #9c9c9c; --line: #303030; --link: #84b9f3; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 8px; }
+h2 { font-size: 1.1rem; margin: 0 0 4px; }
+p { margin: 6px 0; }
+a { color: var(--link); }
+article { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; margin: 12px 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 16px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>dataset-audit</h1>
+<p>A command-line tool that checks a tabular dataset for target leakage, train/test shift and
+quality problems before you train a model. These are its real reports on three open datasets.</p>
+
+<article>
+<h2><a href="ai4i.html">Machine failures</a></h2>
+<p>Five columns record the type of failure, and four of them are only ever set when a machine has
+failed. None looks unusual on overall score, so the tool checks individual values too.</p>
+<p class="muted">10,000 rows, classification</p>
+</article>
+
+<article>
+<h2><a href="bike.html">Bike hire by the hour</a></h2>
+<p>The target is the exact sum of two other columns. Training on 2011 and testing on 2012 also means
+a different level of demand.</p>
+<p class="muted">8,645 training rows and 8,734 test rows, regression</p>
+</article>
+
+<article>
+<h2><a href="adult.html">Census income</a></h2>
+<p>Every label in the official test file ends with a full stop that the training file doesn't have,
+so a careless comparison scores zero. Missing values are written as question marks.</p>
+<p class="muted">32,561 training rows and 16,281 test rows, classification</p>
+</article>
+
+<h2 style="margin-top:32px">Run it on your own data</h2>
+<pre><code>dataset-audit run train.csv --target churned --test test.csv --html report.html</code></pre>
+<p>The tool runs on your computer. This page only shows saved reports.
+<a href="https://github.com/xaizan100/dataset-audit-cli">Code and documentation</a></p>
+<p class="muted">Datasets from the UCI Machine Learning Repository, CC BY 4.0:
+<a href="https://doi.org/10.24432/C5HS5C">AI4I 2020</a> (S. Matzka),
+<a href="https://doi.org/10.24432/C5W894">Bike Sharing</a> (H. Fanaee-T),
+<a href="https://doi.org/10.24432/C5XW20">Adult</a> (B. Becker and R. Kohavi). Built by Faizan
+Ahmad.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,368 @@
+{
+  "name": "Adult income, training file",
+  "rows": 32561,
+  "columns": 15,
+  "target": "income",
+  "task": "classification",
+  "test_name": "the official test file",
+  "test_rows": 16281,
+  "findings": [
+    {
+      "check": "drift",
+      "severity": "high",
+      "title": "income has values the training file never had",
+      "detail": "<=50K., >50K., in 16,281 test rows (100.0%).",
+      "advice": "Fix the labels, or every one of these rows will be scored as wrong.",
+      "columns": [
+        "income"
+      ]
+    },
+    {
+      "check": "missing",
+      "severity": "medium",
+      "title": "workclass may hide missing values as ?",
+      "detail": "1,836 rows (5.6%).",
+      "advice": "If these mean 'no value', convert them to real missing values when loading.",
+      "columns": [
+        "workclass"
+      ]
+    },
+    {
+      "check": "missing",
+      "severity": "medium",
+      "title": "occupation may hide missing values as ?",
+      "detail": "1,843 rows (5.7%).",
+      "advice": "If these mean 'no value', convert them to real missing values when loading.",
+      "columns": [
+        "occupation"
+      ]
+    },
+    {
+      "check": "missing",
+      "severity": "medium",
+      "title": "capital-gain may hide missing values as 99,999",
+      "detail": "159 rows (0.5%).",
+      "advice": "If these mean 'no value', convert them to real missing values when loading.",
+      "columns": [
+        "capital-gain"
+      ]
+    },
+    {
+      "check": "missing",
+      "severity": "medium",
+      "title": "native-country may hide missing values as ?",
+      "detail": "583 rows (1.8%).",
+      "advice": "If these mean 'no value', convert them to real missing values when loading.",
+      "columns": [
+        "native-country"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "medium",
+      "title": "Some values of capital-gain give income away",
+      "detail": "When capital-gain is 15,024 (and 13 other values), income is >50K in 1,441 of 1,441 rows, against 24.1% overall. That covers 18.4% of the rows where income is >50K.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "capital-gain"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "medium",
+      "title": "Some values of capital-loss give income away",
+      "detail": "When capital-loss is 1,977 (and 4 other values), income is >50K in 452 of 452 rows, against 24.1% overall. That covers 5.8% of the rows where income is >50K.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "capital-loss"
+      ]
+    },
+    {
+      "check": "duplicates",
+      "severity": "low",
+      "title": "24 duplicate rows",
+      "detail": "under 0.1% of rows repeat an earlier row exactly.",
+      "advice": "Check whether they are real repeats or a loading error. Deduplicate before splitting, or the same row can land in both train and test.",
+      "columns": []
+    },
+    {
+      "check": "duplicates",
+      "severity": "low",
+      "title": "Identical rows have different targets",
+      "detail": "2 rows (under 0.1%) share every feature with a row that has a different income. No model can get all of these right.",
+      "advice": "Look for label errors or a missing feature that would separate them.",
+      "columns": []
+    },
+    {
+      "check": "columns",
+      "severity": "low",
+      "title": "education, education-num carry the same information",
+      "detail": "Each value in one always goes with the same value in the other.",
+      "advice": "Keep one. Copies make linear models unstable and split feature importance.",
+      "columns": [
+        "education",
+        "education-num"
+      ]
+    },
+    {
+      "check": "drift",
+      "severity": "low",
+      "title": "26 test rows also in the training file",
+      "detail": "0.2% of test rows match a training row on every feature.",
+      "advice": "The model has already seen these, so they inflate the test score. Remove them, unless the features are so coarse that matches are natural.",
+      "columns": []
+    }
+  ],
+  "profile": [
+    {
+      "column": "age",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 73
+    },
+    {
+      "column": "workclass",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 9
+    },
+    {
+      "column": "fnlwgt",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 21648
+    },
+    {
+      "column": "education",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 16
+    },
+    {
+      "column": "education-num",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 16
+    },
+    {
+      "column": "marital-status",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 7
+    },
+    {
+      "column": "occupation",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 15
+    },
+    {
+      "column": "relationship",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 6
+    },
+    {
+      "column": "race",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 5
+    },
+    {
+      "column": "sex",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "capital-gain",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 119
+    },
+    {
+      "column": "capital-loss",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 92
+    },
+    {
+      "column": "hours-per-week",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 94
+    },
+    {
+      "column": "native-country",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 42
+    },
+    {
+      "column": "income",
+      "kind": "text",
+      "role": "target",
+      "missing": 0.0,
+      "distinct": 2
+    }
+  ],
+  "class_counts": [
+    {
+      "label": "<=50K",
+      "rows": 24720,
+      "share": 0.7591904425539756
+    },
+    {
+      "label": ">50K",
+      "rows": 7841,
+      "share": 0.2408095574460244
+    }
+  ],
+  "target_scores": [
+    {
+      "column": "relationship",
+      "score": 0.777963000682249
+    },
+    {
+      "column": "marital-status",
+      "score": 0.7678712587226135
+    },
+    {
+      "column": "occupation",
+      "score": 0.729213202405908
+    },
+    {
+      "column": "education-num",
+      "score": 0.7169964074615672
+    },
+    {
+      "column": "education",
+      "score": 0.7137311901716519
+    },
+    {
+      "column": "age",
+      "score": 0.7093609322253907
+    },
+    {
+      "column": "hours-per-week",
+      "score": 0.6720376803285691
+    },
+    {
+      "column": "sex",
+      "score": 0.6167260384279959
+    },
+    {
+      "column": "capital-gain",
+      "score": 0.5913899828055087
+    },
+    {
+      "column": "workclass",
+      "score": 0.5804367673200655
+    },
+    {
+      "column": "capital-loss",
+      "score": 0.5347958427591422
+    },
+    {
+      "column": "race",
+      "score": 0.5324149876654495
+    },
+    {
+      "column": "fnlwgt",
+      "score": 0.5277314286286217
+    },
+    {
+      "column": "native-country",
+      "score": 0.5224543738229347
+    }
+  ],
+  "score_name": "AUC",
+  "drift_scores": [
+    {
+      "column": "native-country",
+      "score": 0.001782621061576946,
+      "noise": 0.003590755937171626
+    },
+    {
+      "column": "fnlwgt",
+      "score": 0.001388357035519322,
+      "noise": 0.0020018559512024066
+    },
+    {
+      "column": "education",
+      "score": 0.0013653375049366488,
+      "noise": 0.0028958907773525707
+    },
+    {
+      "column": "education-num",
+      "score": 0.0013653375049366488,
+      "noise": 0.0028958907773525707
+    },
+    {
+      "column": "occupation",
+      "score": 0.001161407236636685,
+      "noise": 0.00275242433182005
+    },
+    {
+      "column": "age",
+      "score": 0.0010062543579704558,
+      "noise": 0.0020018559512024066
+    },
+    {
+      "column": "relationship",
+      "score": 0.0005398105646486997,
+      "noise": 0.0013347135880828523
+    },
+    {
+      "column": "workclass",
+      "score": 0.0005248881135903001,
+      "noise": 0.0018426575220118434
+    },
+    {
+      "column": "marital-status",
+      "score": 0.0003197766579951692,
+      "noise": 0.001510270191325597
+    },
+    {
+      "column": "hours-per-week",
+      "score": 0.00024359748381237885,
+      "noise": 0.0013347135880828523
+    },
+    {
+      "column": "race",
+      "score": 0.00020316940123366647,
+      "noise": 0.0011503048819337535
+    },
+    {
+      "column": "capital-gain",
+      "score": 5.455071925433759e-05,
+      "noise": 0.00048301956486628456
+    },
+    {
+      "column": "sex",
+      "score": 2.1242425617655002e-05,
+      "noise": 0.00048301956486628456
+    },
+    {
+      "column": "capital-loss",
+      "score": 1.023081996774895e-06,
+      "noise": 0.00048301956486628456
+    }
+  ],
+  "skipped": [],
+  "notes": []
+}

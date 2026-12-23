@@ -1,0 +1,265 @@
+{
+  "name": "AI4I 2020 predictive maintenance",
+  "rows": 10000,
+  "columns": 14,
+  "target": "Machine failure",
+  "task": "classification",
+  "test_name": null,
+  "test_rows": null,
+  "findings": [
+    {
+      "check": "leakage",
+      "severity": "high",
+      "title": "Some values of HDF give Machine failure away",
+      "detail": "When HDF is 1, Machine failure is 1 in 115 of 115 rows, against 3.4% overall. That covers 33.9% of the rows where Machine failure is 1.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "HDF"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "high",
+      "title": "Some values of OSF give Machine failure away",
+      "detail": "When OSF is 1, Machine failure is 1 in 98 of 98 rows, against 3.4% overall. That covers 28.9% of the rows where Machine failure is 1.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "OSF"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "high",
+      "title": "Some values of PWF give Machine failure away",
+      "detail": "When PWF is 1, Machine failure is 1 in 95 of 95 rows, against 3.4% overall. That covers 28.0% of the rows where Machine failure is 1.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "PWF"
+      ]
+    },
+    {
+      "check": "balance",
+      "severity": "medium",
+      "title": "Class 1 is only 3.4% of rows",
+      "detail": "339 rows. Always predicting 0 would score 96.6% accuracy.",
+      "advice": "Don't judge the model on accuracy. Use precision and recall or PR-AUC, and stratify the split.",
+      "columns": [
+        "Machine failure"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "medium",
+      "title": "UDI looks like an ID",
+      "detail": "10,000 different values in 10,000 rows.",
+      "advice": "Drop it before training. A model can memorise it, and it means nothing for new rows.",
+      "columns": [
+        "UDI"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "medium",
+      "title": "Product ID looks like an ID",
+      "detail": "10,000 different values in 10,000 rows.",
+      "advice": "Drop it before training. A model can memorise it, and it means nothing for new rows.",
+      "columns": [
+        "Product ID"
+      ]
+    },
+    {
+      "check": "leakage",
+      "severity": "medium",
+      "title": "Some values of TWF give Machine failure away",
+      "detail": "When TWF is 1, Machine failure is 1 in 46 of 46 rows, against 3.4% overall. That covers 13.6% of the rows where Machine failure is 1.",
+      "advice": "Ask when this value is recorded. If it's after the outcome, or derived from it, drop it. It could also be a genuine rule.",
+      "columns": [
+        "TWF"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "low",
+      "title": "TWF almost never changes",
+      "detail": "99.5% of rows have the same value.",
+      "advice": "It may be a rare but useful flag. Otherwise drop it.",
+      "columns": [
+        "TWF"
+      ]
+    },
+    {
+      "check": "columns",
+      "severity": "low",
+      "title": "RNF almost never changes",
+      "detail": "99.8% of rows have the same value.",
+      "advice": "It may be a rare but useful flag. Otherwise drop it.",
+      "columns": [
+        "RNF"
+      ]
+    }
+  ],
+  "profile": [
+    {
+      "column": "UDI",
+      "kind": "numeric",
+      "role": "ID",
+      "missing": 0.0,
+      "distinct": 10000
+    },
+    {
+      "column": "Product ID",
+      "kind": "text",
+      "role": "ID",
+      "missing": 0.0,
+      "distinct": 10000
+    },
+    {
+      "column": "Type",
+      "kind": "text",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 3
+    },
+    {
+      "column": "Air temperature [K]",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 93
+    },
+    {
+      "column": "Process temperature [K]",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 82
+    },
+    {
+      "column": "Rotational speed [rpm]",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 941
+    },
+    {
+      "column": "Torque [Nm]",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 577
+    },
+    {
+      "column": "Tool wear [min]",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 246
+    },
+    {
+      "column": "Machine failure",
+      "kind": "numeric",
+      "role": "target",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "TWF",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "HDF",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "PWF",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "OSF",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    },
+    {
+      "column": "RNF",
+      "kind": "numeric",
+      "role": "",
+      "missing": 0.0,
+      "distinct": 2
+    }
+  ],
+  "class_counts": [
+    {
+      "label": "0",
+      "rows": 9661,
+      "share": 0.9661
+    },
+    {
+      "label": "1",
+      "rows": 339,
+      "share": 0.0339
+    }
+  ],
+  "target_scores": [
+    {
+      "column": "Torque [Nm]",
+      "score": 0.8346888731538995
+    },
+    {
+      "column": "Rotational speed [rpm]",
+      "score": 0.8334197434626768
+    },
+    {
+      "column": "HDF",
+      "score": 0.6696165191740413
+    },
+    {
+      "column": "Tool wear [min]",
+      "score": 0.6621116620392974
+    },
+    {
+      "column": "Air temperature [K]",
+      "score": 0.6500015724811523
+    },
+    {
+      "column": "OSF",
+      "score": 0.6445427728613569
+    },
+    {
+      "column": "PWF",
+      "score": 0.640117994100295
+    },
+    {
+      "column": "Process temperature [K]",
+      "score": 0.5820206169072563
+    },
+    {
+      "column": "TWF",
+      "score": 0.5678466076696165
+    },
+    {
+      "column": "Type",
+      "score": 0.5405400907886497
+    },
+    {
+      "column": "RNF",
+      "score": 0.500543345671967
+    }
+  ],
+  "score_name": "AUC",
+  "drift_scores": [],
+  "skipped": [
+    "drift"
+  ],
+  "notes": []
+}
