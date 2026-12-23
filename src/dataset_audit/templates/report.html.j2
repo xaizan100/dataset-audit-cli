@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit of {{ report.name }}</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666; --line: #e7e7e7;
+  --axis: #c2c2c2; --bar: #257de0; --link: #1b64be;
+  --high: #dc3c3d; --medium: #fbb315; --low: #84b9f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030;
+    --axis: #6a6a6a; --bar: #338ced; --link: #84b9f3; --low: #519ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 40px 0 4px; }
+p { margin: 4px 0; }
+a { color: var(--link); }
+.muted { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;
+  margin: 20px 0; }
+.tile, .finding, .panel { background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; }
+.tile { padding: 12px 16px; }
+.tile strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.tile span { color: var(--muted); font-size: .875rem; }
+.finding { padding: 14px 16px; margin: 8px 0; }
+.finding h3 { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.finding p { overflow-wrap: anywhere; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem;
+  color: var(--muted); }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--low); }
+.badge.high i { background: var(--high); border-radius: 0; transform: rotate(45deg); }
+.badge.medium i { background: var(--medium); border-radius: 2px; }
+.panel { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--muted); font-weight: 500; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.name { max-width: 240px; overflow-wrap: anywhere; }
+.plot { width: 50%; min-width: 120px; }
+.track { position: relative; height: 12px; border-left: 1px solid var(--axis); }
+.track b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar);
+  border-radius: 0 4px 4px 0; }
+.track u { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--muted); }
+tr:hover td { background: var(--page); }
+@media (max-width: 520px) { th, td { padding: 6px 8px; } .plot { min-width: 80px; } }
+</style>
+</head>
+<body>
+<main>
+{% macro bars(heading, about, value_name, rows, limit=None) %}
+<h2>{{ heading }}</h2>
+<p class="muted">{{ about }}</p>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th class="plot" aria-hidden="true"></th><th class="num">{{ value_name }}</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr title="{{ row.name }}: {{ row.text }}"><td class="name">{{ row.name }}</td>
+<td class="plot" aria-hidden="true"><div class="track"><b style="width:{{ '%.1f' % (100 * row.size) }}%"></b>
+{%- if limit is not none %}<u style="left:{{ '%.1f' % (100 * limit) }}%"></u>{% endif %}</div></td>
+<td class="num">{{ row.text }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+<header>
+<h1>{{ report.name }}</h1>
+<p class="muted">{{ "{:,}".format(report.rows) }} rows, {{ report.columns }} columns
+{%- if report.target %}. Target: {{ report.target }} ({{ report.task }}){% endif %}
+{%- if report.test_rows is not none %}. Compared with {{ report.test_name }}, {{ "{:,}".format(report.test_rows) }} rows{% endif %}.</p>
+{% if note %}<p class="muted">{{ note }}</p>{% endif %}
+</header>
+<div class="tiles">
+{% for severity in severities %}
+<div class="tile"><strong>{{ report.count(severity) }}</strong>
+<span class="badge {{ severity.value }}"><i></i>{{ severity.value }}</span></div>
+{% endfor %}
+</div>
+
+<h2>Findings</h2>
+{% for finding in report.findings %}
+<article class="finding">
+<span class="badge {{ finding.severity.value }}"><i></i>{{ finding.severity.value }}, {{ check_names[finding.check] }}</span>
+<h3>{{ finding.title }}</h3>
+<p>{{ finding.detail }}</p>
+<p class="muted">{{ finding.advice }}</p>
+</article>
+{% else %}
+<p>No problems found by the checks that ran.</p>
+{% endfor %}
+{% if skipped %}<p class="muted">{{ skipped }}</p>{% endif %}
+{% for line in report.notes %}<p class="muted">{{ line }}</p>{% endfor %}
+
+{% if report.target_scores %}
+{% set rows = [] %}
+{% for r in report.target_scores[:15] %}
+{% set _ = rows.append({"name": r.column, "text": "%.3f" % r.score, "size": [(r.score - score_floor) / (1 - score_floor), 0]|max}) %}
+{% endfor %}
+{{ bars("How well each column predicts the target alone",
+  "Bars run from %s (no better than guessing) to 1 (perfect). Past the dashed line is suspicious. Top 15 shown."|format("0.5" if score_floor else "0"),
+  report.score_name, rows, (score_limit - score_floor) / (1 - score_floor)) }}
+{% endif %}
+{% if report.drift_scores %}
+{% set rows = [] %}
+{% for r in report.drift_scores[:15] %}
+{% set _ = rows.append({"name": r.column, "text": "%.3f" % r.score, "size": [[r.score, 0]|max, 1]|min}) %}
+{% endfor %}
+{{ bars("Shift between the training and test files",
+  "Population stability index. 0 means the same distribution. Past the dashed line counts as shifted, unless the files are small enough for it to be noise. Bars stop at 1. Top 15 shown.",
+  "PSI", rows, [psi_limit, 1]|min) }}
+{% endif %}
+{% if report.class_counts %}
+{% set rows = [] %}
+{% for r in report.class_counts[:15] %}
+{% set _ = rows.append({"name": r.label, "text": "{:,} ({:.1%})".format(r.rows, r.share), "size": r.share}) %}
+{% endfor %}
+{{ bars("Classes", "Rows in each class of " ~ report.target ~ ".", "Rows", rows) }}
+{% endif %}
+{% if missing %}
+{% set rows = [] %}
+{% for r in missing %}
+{% set _ = rows.append({"name": r.column, "text": "{:.1%}".format(r.missing), "size": r.missing}) %}
+{% endfor %}
+{{ bars("Missing values", "Columns with at least one gap. Top 15 shown.", "Missing", rows) }}
+{% endif %}
+
+<h2>Columns</h2>
+<div class="panel"><table>
+<thead><tr><th>Name</th><th>Type</th><th>Role</th><th class="num">Distinct</th><th class="num">Missing</th></tr></thead>
+<tbody>
+{% for r in report.profile %}
+<tr><td class="name">{{ r.column }}</td><td>{{ r.kind }}</td><td>{{ r.role }}</td>
+<td class="num">{{ "{:,}".format(r.distinct) }}</td><td class="num">{{ "{:.1%}".format(r.missing) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="muted" style="margin-top:32px">Made with <a href="https://github.com/xaizan100/dataset-audit-cli">dataset-audit</a>. The checks flag things to look into. They can't prove a leak, or prove there isn't one.</p>
+</main>
+</body>
+</html>
