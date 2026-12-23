@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt -e .
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --cov=dataset_audit --cov-fail-under=90
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install build && python -m build
+      - name: Install the wheel somewhere clean and use it
+        run: |
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp
+          printf 'x,y\n' > a.csv
+          for i in $(seq 1 60); do echo "$((i % 2)),$((i % 2))" >> a.csv; done
+          code=0
+          clean/bin/dataset-audit run a.csv -t y --html a.html --fail-on high || code=$?
+          test "$code" = 1
+          grep -q 'predicts y almost perfectly' a.html
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v5
+        with:
+          path: data
+          key: data-${{ hashFiles('scripts/build_demo.py') }}
+      - run: pip install -r requirements-dev.txt -e .
+      - name: The committed reports match a fresh run on the real data
+        run: python scripts/build_demo.py --check
