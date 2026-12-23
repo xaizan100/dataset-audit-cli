@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataset-audit-cli"
+version = "0.1.0"
+description = "Audit a tabular dataset for leakage, drift and quality problems before modelling"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Faizan Ahmad" }]
+dependencies = ["jinja2>=3.1", "numpy>=2", "pandas>=2.2", "rich>=13", "typer>=0.15"]
+
+[project.optional-dependencies]
+parquet = ["pyarrow"]
+
+[project.scripts]
+dataset-audit = "dataset_audit.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dataset_audit = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["SIM905"] # word lists are easier to read as text
